@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>IGALBI TRANSPORTES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --line:#e5e7eb;
+  --primary:#111827;
+  --primary-soft:#eef2ff;
+  --accent:#2563eb;
+}
+
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+
+.header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{padding:14px 16px 10px}
+.brand{font-size:18px;font-weight:700;letter-spacing:.2px}
+.subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+
+.tabbar{display:flex;gap:8px;padding:0 16px 14px}
+.tab-btn{
+  flex:1;border:none;border-radius:12px;padding:12px 14px;
+  background:#fff;color:var(--text);font-size:14px;font-weight:600;
+  border:1px solid var(--line);cursor:pointer;
+}
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+section{display:none;padding:16px}
+section.active{display:block}
+
+.panel{max-width:1100px;margin:0 auto}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+
+.trip-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.trip-meta{font-size:14px;color:var(--muted);line-height:1.45}
+.actions{margin-top:12px;display:flex;gap:8px}
+
+.btn{
+  appearance:none;border:none;border-radius:12px;padding:12px 14px;cursor:pointer;
+  background:var(--primary);color:#fff;font-size:15px;font-weight:600;
+}
+.btn:hover{opacity:.96}
+.btn-outline{
+  background:#fff;color:var(--text);border:1px solid var(--line);
+}
+.btn-secondary{
+  background:var(--primary-soft);color:var(--text);border:1px solid #dbeafe;
+}
+
+.top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.top-actions-left{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.action-quiet{width:auto;min-width:0;padding:10px 12px;font-size:14px;font-weight:600;border-radius:10px}
+.import-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+
+.filters-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+
+.calendar-shell{display:block}
+.calendar-inline-tools{display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+.calendar-view-select{
+  appearance:none;
+  min-width:116px;
+  padding:.55em 2.1em .55em .85em;
+  border-radius:12px;
+  border:1px solid #dbe4f0;
+  background:#fff;
+  color:#334155;
+  font-size:.9rem;
+  font-weight:600;
+  line-height:1.2;
+  cursor:pointer;
+}
+.calendar-view-select:focus{
+  outline:none;
+  border-color:#93c5fd;
+  box-shadow:0 0 0 3px rgba(37,99,235,.08);
+}
+.calendar-filter-inline.active-filter{
+  background:#fef9c3 !important;
+  color:#713f12 !important;
+  border:1px solid #fde68a !important;
+}
+
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--muted)}
+input, textarea{
+  width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;font-size:15px;color:var(--text);
+}
+textarea{min-height:92px;resize:vertical}
+input:focus, textarea:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+
+#calendar{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1px solid #dbe4f0;
+  border-radius:22px;
+  padding:12px;
+  box-shadow:0 10px 30px rgba(15,23,42,.06);
+}
+
+.fc .fc-scrollgrid{
+  border:none !important;
+  border-radius:18px;
+  overflow:hidden;
+  background:#fff;
+}
+
+.fc .fc-theme-standard td,
+.fc .fc-theme-standard th{border:1px solid #eef2f7}
+
+.fc .fc-col-header,
+.fc .fc-col-header-cell{background:#f8fafc}
+
+.fc .fc-col-header-cell.fc-day-sun,
+.fc .fc-daygrid-day.fc-day-sun,
+.fc .fc-timegrid-col.fc-day-sun{background:#fff5f5}
+
+.fc .fc-col-header-cell.fc-day-sun .fc-col-header-cell-cushion,
+.fc .fc-daygrid-day.fc-day-sun .fc-daygrid-day-number,
+.fc .fc-timegrid-col.fc-day-sun .fc-daygrid-day-number{
+  color:#dc2626 !important;
+  font-weight:800;
+}
+
+.fc .fc-col-header-cell-cushion{
+  display:block;
+  padding:12px 8px;
+  font-size:.82rem;
+  font-weight:700;
+  color:#475569;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+.fc .fc-daygrid-day,
+.fc .fc-timegrid-col,
+.fc .fc-timegrid-axis,
+.fc .fc-timegrid-slot{background:#fff}
+
+.fc .fc-daygrid-day-frame{min-height:112px;padding:6px}
+.fc .fc-daygrid-day-top{justify-content:flex-end}
+.fc .fc-daygrid-day-number{
+  width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:999px;font-weight:700;font-size:.78rem;color:#334155;margin:4px;transition:all .18s ease;
+}
+.fc .fc-daygrid-day:hover,
+.fc .fc-timegrid-col:hover{background:#fafcff}
+.fc .fc-day-today{background:#f8fbff !important}
+.fc .fc-day-today .fc-daygrid-day-number,
+.fc .fc-timegrid-col.fc-day-today .fc-daygrid-day-number{
+  background:#111827;color:#fff;box-shadow:0 6px 18px rgba(17,24,39,.18);
+}
+
+.fc .fc-event{
+  border:none !important;border-radius:999px !important;padding:2px 8px !important;min-height:26px;
+  display:flex;align-items:center;box-shadow:0 4px 10px rgba(37,99,235,.14);
+  background:linear-gradient(135deg,#2563eb 0%,#3b82f6 100%) !important;
+}
+.fc .fc-event.event-incidencia{
+  background:linear-gradient(135deg,#dc2626 0%,#ef4444 100%) !important;
+  box-shadow:0 4px 10px rgba(220,38,38,.18);
+}
+.fc .fc-event-main{
+  font-size:.74rem;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fc .fc-event:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,99,235,.2)}
+.fc .fc-prev-button .fc-icon::before{content:'←'}
+.fc .fc-next-button .fc-icon::before{content:'→'}
+.fc .fc-button .fc-icon{font-size:1rem}
+.fc .fc-toolbar-chunk{display:flex;gap:6px;align-items:center}
+.fc .fc-button{border-radius:12px !important;padding:.55em .8em !important;border:none !important;box-shadow:none !important}
+.fc .fc-button-primary{background:#ffffff !important;color:#334155 !important;border:1px solid #dbe4f0 !important}
+.fc .fc-button-primary:hover{background:#f8fafc !important;color:#0f172a !important}
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active{background:#111827 !important;color:#ffffff !important;border-color:#111827 !important}
+.fc .fc-button-group{gap:6px}
+.fc .fc-button-group > .fc-button{border-radius:12px !important}
+.fc .fc-toolbar-title{font-size:1.08rem;font-weight:800;color:#0f172a}
+.fc .fc-timegrid-slot-label-cushion,
+.fc .fc-timegrid-axis-cushion{font-size:.82rem;color:#64748b}
+.fc .fc-timegrid-slot{height:2.8rem}
+.fc .fc-highlight{background:rgba(37,99,235,.12) !important}
+.fc .fc-more-link{color:#2563eb;font-weight:700}
+.fc .fc-daygrid-day-number{font-weight:600}
+
+.modal{
+  display:none;position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.42);
+  padding:18px;align-items:center;justify-content:center;
+}
+.modal.show{display:flex}
+#modal{z-index:50}
+.modal-content{
+  width:min(560px,100%);max-height:90vh;overflow:auto;
+  background:#fff;border-radius:18px;border:1px solid var(--line);padding:18px;
+  box-shadow:0 18px 60px rgba(0,0,0,.18);
+}
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.modal-title{font-size:18px;font-weight:700}
+.icon-btn{
+  border:none;background:#fff;border:1px solid var(--line);width:40px;height:40px;
+  border-radius:12px;cursor:pointer;font-size:18px;color:var(--text)
+}
+.modal-actions{display:flex;gap:10px;position:sticky;bottom:0;background:#fff;padding-top:8px}
+.modal-actions .btn{flex:1}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-card{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.detail-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.detail-value{font-size:14px;font-weight:600;word-break:break-word}
+.day-preview-date{font-size:13px;color:var(--muted);margin-top:2px}
+#dayPreviewCalendar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
+#dayPreviewCalendar .fc-toolbar{margin-bottom:.75rem}
+#dayPreviewCalendar .fc-toolbar-title{font-size:1rem}
+#dayPreviewCalendar .fc-daygrid-day-frame{min-height:180px;padding:6px}
+#dayPreviewCalendar .fc-daygrid-day-top{justify-content:flex-end}
+#dayPreviewCalendar .fc-event-main{font-size:.74rem}
+.day-preview-event-wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.day-preview-event-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day-share-btn{
+  width:28px;height:28px;min-width:28px;display:inline-flex;align-items:center;justify-content:center;
+  border:none;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;cursor:pointer;font-size:15px;
+}
+.day-share-btn:hover{background:rgba(255,255,255,.32)}
+.day-share-btn:active{transform:scale(.96)}
+#dayPreviewEmpty{
+  display:none;margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:12px;
+  font-size:14px;color:var(--muted);text-align:center;
+}
+.share-preview-help{font-size:13px;color:var(--muted);margin-bottom:8px}
+.share-preview-text{
+  width:100%;min-height:220px;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;font-size:15px;line-height:1.5;color:var(--text);resize:vertical;
+}
+
+@media (max-width:768px){
+  .top-actions{align-items:stretch}
+  .top-actions-left{width:100%;flex-direction:column;align-items:stretch}
+  #calendario .panel{max-width:none}
+  #calendar{min-height:70vh;border-radius:18px}
+  .calendar-inline-tools{width:100%;margin-left:0;margin-top:8px;justify-content:center;flex-wrap:wrap}
+  .calendar-view-select{min-width:108px;font-size:.86rem}
+  .calendar-filter-inline{font-size:.86rem !important;padding:.5em .72em !important}
+  .filters-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .fc .fc-toolbar{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+  .fc .fc-toolbar-title{font-size:1.05rem;text-align:center}
+  .fc .fc-button{padding:.5em .7em !important;font-size:.88rem}
+  .fc .fc-toolbar-chunk{justify-content:center;flex-wrap:wrap}
+  .fc .fc-col-header-cell-cushion{padding:10px 4px;font-size:.72rem}
+  .fc .fc-daygrid-day-frame{min-height:90px;padding:4px}
+  .fc .fc-daygrid-day-number{width:24px;height:24px;margin:2px;font-size:.72rem}
+  .fc .fc-event{min-height:22px;padding:1px 6px !important;border-radius:999px !important}
+  .fc .fc-event-main{font-size:.68rem;line-height:1.05}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="brand">IGALBI TRANSPORTES</div>
+    <div class="subtitle">Gestión simple de viajes y visualización en calendario</div>
+  </div>
+  <div class="tabbar">
+    <button id="tab-viajes" class="tab-btn active" onclick="showTab('viajes')">Viajes</button>
+    <button id="tab-calendario" class="tab-btn" onclick="showTab('calendario'); loadCalendar();">Calendario</button>
+  </div>
+</div>
+
+<section id="viajes" class="active">
+  <div class="panel">
+    <div class="top-actions">
+      <div class="top-actions-left">
+        <button class="btn btn-outline action-quiet" onclick="openModal()">Añadir viaje</button>
+        <label class="btn btn-outline action-quiet import-label">
+          Importar Excel
+          <input type="file" id="fileExcel" accept=".xlsx,.xls" style="display:none">
+        </label>
+      </div>
+      <button class="btn btn-outline action-quiet" onclick="downloadExcel()">Exportar Excel</button>
+    </div>
+    <div class="card">
+      <div class="filters-grid">
+        <div>
+          <label for="tripFilterSearch">Buscar viaje</label>
+          <input id="tripFilterSearch" placeholder="Cliente, vehículo, servicio, pasajero...">
+        </div>
+        <div>
+          <label for="tripFilterDate">Filtrar por fecha</label>
+          <input id="tripFilterDate" type="date">
+        </div>
+        <button class="btn btn-outline" onclick="resetTripFilters()">Limpiar</button>
+      </div>
+    </div>
+    <div id="lista"></div>
+  </div>
+</section>
+
+<section id="calendario">
+  <div class="panel">
+    <div class="calendar-shell">
+      <div id="calendar"></div>
+    </div>
+  </div>
+</section>
+
+<div id="modal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Nuevo viaje</div>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <label for="f1">Fecha</label>
+    <input id="f1" type="date">
+
+    <label for="fHora">Hora del viaje</label>
+    <input id="fHora" type="time">
+
+    <label for="f2">Vehículo</label>
+    <input id="f2" placeholder="Vehículo">
+
+    <label for="f3">Cliente</label>
+    <input id="f3" placeholder="Cliente">
+
+    <label for="f4">Servicio</label>
+    <input id="f4" placeholder="Servicio">
+
+    <label for="f5">Vuelo</label>
+    <input id="f5" placeholder="Vuelo">
+
+    <label for="f6">Pasajero</label>
+    <input id="f6" placeholder="Pasajero">
+
+    <label for="fConductor">Conductor</label>
+    <input id="fConductor" placeholder="Conductor">
+
+    <label for="f7">Peticionario</label>
+    <input id="f7" placeholder="Peticionario">
+
+    <label for="f8">Coste</label>
+    <input id="f8" placeholder="Coste">
+
+    <label for="fNotas">Notas</label>
+    <textarea id="fNotas" placeholder="Notas internas del viaje"></textarea>
+
+    <button type="button" class="btn btn-outline" onclick="toggleIncidenciaField()">Añadir incidencia</button>
+
+    <div id="incidenciaField" style="display:none; margin-top:10px;">
+      <label for="fIncidencia">Incidencia</label>
+      <textarea id="fIncidencia" placeholder="Describe la incidencia"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cerrar</button>
+      <button class="btn" onclick="saveViaje()">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<div id="calendarFilterModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Filtros del calendario</div>
+      <button class="icon-btn" onclick="closeCalendarFilterModal()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <label for="calendarFilterCliente">Cliente</label>
+    <input id="calendarFilterCliente" placeholder="Escribe cliente">
+
+    <label for="calendarFilterVehiculo">Vehículo</label>
+    <input id="calendarFilterVehiculo" placeholder="Escribe vehículo">
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="resetCalendarFilters()">Borrar filtros</button>
+      <button class="btn" onclick="applyCalendarFilters()">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<div id="dayPreviewModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Vista del día</div>
+        <div id="dayPreviewDate" class="day-preview-date"></div>
+      </div>
+      <button class="icon-btn" onclick="closeDayPreviewModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="dayPreviewCalendar"></div>
+    <div id="dayPreviewEmpty">No hay viajes para este día.</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeDayPreviewModal()">Cerrar</button>
+      <button class="btn" onclick="openModalFromDayPreview()">Añadir viaje</button>
+    </div>
+  </div>
+</div>
+
+<div id="detailModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Detalle del viaje</div>
+      <button class="icon-btn" onclick="closeDetailModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="detailContent" class="detail-grid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="editFromDetailModal()">Editar viaje</button>
+      <button class="btn btn-outline" onclick="closeDetailModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="sharePreviewModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Texto para compartir</div>
+      <button class="icon-btn" onclick="closeSharePreviewModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="share-preview-help">Aquí tienes el texto preparado con Hora, Fecha, Cliente, Servicio, Vuelo y Pasajero.</div>
+    <textarea id="sharePreviewText" class="share-preview-text" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeSharePreviewModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let data = [];
+let calendar = null;
+let dayPreviewCalendar = null;
+let dayPreviewDate = '';
+let editingIndex = null;
+let detailEditingIndex = null;
+let incidenciaVisible = false;
+
+function normalizeTrip(r){
+  const row = Array.isArray(r) ? [...r] : [];
+  if(row.length === 8){
+    return [row[0] || '', '', row[1] || '', row[2] || '', row[3] || '', row[4] || '', row[5] || '', '', row[6] || '', row[7] || '', '', ''];
+  }
+  if(row.length === 9){
+    return [row[0] || '', row[1] || '', row[2] || '', row[3] || '', row[4] || '', row[5] || '', row[6] || '', '', row[7] || '', row[8] || '', '', ''];
+  }
+  if(row.length === 11){
+    return [row[0] || '', row[1] || '', row[2] || '', row[3] || '', row[4] || '', row[5] || '', row[6] || '', row[7] || '', '', row[8] || '', row[9] || '', row[10] || ''];
+  }
+  while(row.length < 12) row.push('');
+  return row.slice(0, 12);
+}
+
+function saveLocal(){
+  localStorage.setItem('viajes', JSON.stringify(data));
+}
+
+function loadLocal(){
+  data = JSON.parse(localStorage.getItem('viajes') || '[]').map(normalizeTrip);
+  render();
+}
+
+function showTab(tab){
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const section = document.getElementById(tab);
+  const button = document.getElementById('tab-' + tab);
+  if(section) section.classList.add('active');
+  if(button) button.classList.add('active');
+}
+window.showTab = showTab;
+
+function setIncidenciaVisibility(visible){
+  incidenciaVisible = visible;
+  document.getElementById('incidenciaField').style.display = visible ? 'block' : 'none';
+}
+
+function toggleIncidenciaField(){
+  setIncidenciaVisibility(!incidenciaVisible);
+}
+window.toggleIncidenciaField = toggleIncidenciaField;
+
+function clearForm(){
+  ['f1','fHora','f2','f3','f4','f5','f6','fConductor','f7','f8','fNotas','fIncidencia'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  setIncidenciaVisibility(false);
+  editingIndex = null;
+  document.querySelector('#modal .modal-title').textContent = 'Nuevo viaje';
+}
+
+function closeInteractivePopups(except = ''){
+  if(except !== 'modal') closeModal();
+  if(except !== 'dayPreview') closeDayPreviewModal();
+  if(except !== 'detail') closeDetailModal();
+  if(except !== 'sharePreview') closeSharePreviewModal();
+}
+
+function openModal(prefillDate = ''){
+  closeInteractivePopups('modal');
+  clearForm();
+  if(prefillDate) {
+    document.getElementById('f1').value = String(prefillDate).slice(0, 10);
+  }
+  document.getElementById('modal').classList.add('show');
+}
+window.openModal = openModal;
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+}
+window.closeModal = closeModal;
+
+function saveViaje(){
+  const viaje = [
+    document.getElementById('f1').value,
+    document.getElementById('fHora').value,
+    document.getElementById('f2').value,
+    document.getElementById('f3').value,
+    document.getElementById('f4').value,
+    document.getElementById('f5').value,
+    document.getElementById('f6').value,
+    document.getElementById('fConductor').value,
+    document.getElementById('f7').value,
+    document.getElementById('f8').value,
+    document.getElementById('fNotas').value,
+    document.getElementById('fIncidencia').value
+  ];
+
+  if(editingIndex === null){
+    data.push(viaje);
+  } else {
+    data[editingIndex] = viaje;
+  }
+
+  saveLocal();
+  closeModal();
+  render();
+}
+window.saveViaje = saveViaje;
+
+function getFilteredTrips(){
+  const search = (document.getElementById('tripFilterSearch')?.value || '').trim().toLowerCase();
+  const date = (document.getElementById('tripFilterDate')?.value || '').trim();
+
+  return data
+    .map((r, i) => ({ r, i }))
+    .filter(({ r }) => {
+      if(date && (r[0] || '') !== date) return false;
+      if(!search) return true;
+      const haystack = [r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9],r[10],r[11]].join(' ').toLowerCase();
+      return haystack.includes(search);
+    });
+}
+
+function resetTripFilters(){
+  document.getElementById('tripFilterSearch').value = '';
+  document.getElementById('tripFilterDate').value = '';
+  render();
+}
+window.resetTripFilters = resetTripFilters;
+
+function render(){
+  const cont = document.getElementById('lista');
+  cont.innerHTML = '';
+
+  getFilteredTrips().forEach(({ r, i }) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="trip-title">${escapeHtml(r[3] || 'Sin cliente')}</div>
+      <div class="trip-meta">
+        ${escapeHtml(r[0] || 'Sin fecha')}${r[1] ? ' · ' + escapeHtml(r[1]) : ''} · ${escapeHtml(r[2] || 'Sin vehículo')}<br>
+        ${escapeHtml(r[4] || 'Sin servicio')}
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline" onclick="edit(${i})">Editar</button>
+      </div>
+    `;
+    cont.appendChild(card);
+  });
+
+  if(!cont.innerHTML){
+    cont.innerHTML = '<div class="card"><div class="trip-meta">No hay viajes que coincidan con los filtros.</div></div>';
+  }
+
+  updateCalendarFilterSuggestions();
+  loadCalendar();
+}
+
+function edit(i){
+  const r = data[i];
+  if(!r) return;
+  editingIndex = i;
+  document.querySelector('#modal .modal-title').textContent = 'Editar viaje';
+  document.getElementById('f1').value = r[0] || '';
+  document.getElementById('fHora').value = r[1] || '';
+  document.getElementById('f2').value = r[2] || '';
+  document.getElementById('f3').value = r[3] || '';
+  document.getElementById('f4').value = r[4] || '';
+  document.getElementById('f5').value = r[5] || '';
+  document.getElementById('f6').value = r[6] || '';
+  document.getElementById('fConductor').value = r[7] || '';
+  document.getElementById('f7').value = r[8] || '';
+  document.getElementById('f8').value = r[9] || '';
+  document.getElementById('fNotas').value = r[10] || '';
+  document.getElementById('fIncidencia').value = r[11] || '';
+  setIncidenciaVisibility(!!(r[11] || '').trim());
+  document.getElementById('modal').classList.add('show');
+}
+window.edit = edit;
+
+function updateCalendarFilterSuggestions(){
+  const clientes = [...new Set(data.map(r => (r[3] || '').trim()).filter(Boolean))];
+  const vehiculos = [...new Set(data.map(r => (r[2] || '').trim()).filter(Boolean))];
+
+  let clientesList = document.getElementById('clientesCalendarList');
+  let vehiculosList = document.getElementById('vehiculosCalendarList');
+
+  if(!clientesList){
+    clientesList = document.createElement('datalist');
+    clientesList.id = 'clientesCalendarList';
+    document.body.appendChild(clientesList);
+  }
+  if(!vehiculosList){
+    vehiculosList = document.createElement('datalist');
+    vehiculosList.id = 'vehiculosCalendarList';
+    document.body.appendChild(vehiculosList);
+  }
+
+  clientesList.innerHTML = clientes.map(v => `<option value="${escapeAttr(v)}"></option>`).join('');
+  vehiculosList.innerHTML = vehiculos.map(v => `<option value="${escapeAttr(v)}"></option>`).join('');
+
+  document.getElementById('calendarFilterCliente').setAttribute('list', 'clientesCalendarList');
+  document.getElementById('calendarFilterVehiculo').setAttribute('list', 'vehiculosCalendarList');
+}
+
+function hasActiveCalendarFilters(){
+  return !!((document.getElementById('calendarFilterCliente').value || '').trim() || (document.getElementById('calendarFilterVehiculo').value || '').trim());
+}
+
+function ensureCalendarToolbarEnhancements(){
+  if(!calendar) return;
+  const toolbar = document.querySelector('#calendar .fc-header-toolbar');
+  if(!toolbar) return;
+
+  const todayBtn = toolbar.querySelector('.fc-today-button');
+  if(!todayBtn) return;
+
+  let tools = toolbar.querySelector('.calendar-inline-tools');
+  if(!tools){
+    tools = document.createElement('div');
+    tools.className = 'calendar-inline-tools';
+
+    const select = document.createElement('select');
+    select.className = 'calendar-view-select';
+    select.innerHTML = `
+      <option value="dayGridMonth">Mes</option>
+      <option value="dayGridWeek">Semana</option>
+      <option value="dayGridDay">Día</option>
+    `;
+    select.addEventListener('change', e => {
+      calendar.changeView(e.target.value);
+      ensureCalendarToolbarEnhancements();
+    });
+
+    const filterBtn = document.createElement('button');
+    filterBtn.type = 'button';
+    filterBtn.className = 'fc-button fc-button-primary calendar-filter-inline';
+    filterBtn.textContent = 'Filtros';
+    filterBtn.addEventListener('click', openCalendarFilterModal);
+
+    tools.appendChild(select);
+    tools.appendChild(filterBtn);
+    todayBtn.insertAdjacentElement('afterend', tools);
+  }
+
+  const select = tools.querySelector('.calendar-view-select');
+  const filterBtn = tools.querySelector('.calendar-filter-inline');
+  if(select) select.value = calendar.view.type;
+  if(filterBtn) filterBtn.classList.toggle('active-filter', hasActiveCalendarFilters());
+}
+
+function updateCalendarFilterButtonState(){
+  ensureCalendarToolbarEnhancements();
+}
+
+function openCalendarFilterModal(){
+  document.getElementById('calendarFilterModal').classList.add('show');
+}
+window.openCalendarFilterModal = openCalendarFilterModal;
+
+function closeCalendarFilterModal(){
+  document.getElementById('calendarFilterModal').classList.remove('show');
+}
+window.closeCalendarFilterModal = closeCalendarFilterModal;
+
+function applyCalendarFilters(){
+  closeCalendarFilterModal();
+  updateCalendarFilterButtonState();
+  loadCalendar();
+}
+window.applyCalendarFilters = applyCalendarFilters;
+
+function resetCalendarFilters(){
+  document.getElementById('calendarFilterCliente').value = '';
+  document.getElementById('calendarFilterVehiculo').value = '';
+  updateCalendarFilterButtonState();
+  closeCalendarFilterModal();
+  loadCalendar();
+}
+window.resetCalendarFilters = resetCalendarFilters;
+
+function getFilteredCalendarData(){
+  const filtroCliente = (document.getElementById('calendarFilterCliente')?.value || '').trim().toLowerCase();
+  const filtroVehiculo = (document.getElementById('calendarFilterVehiculo')?.value || '').trim().toLowerCase();
+
+  return data
+    .map((r, index) => ({ r, index }))
+    .filter(({ r }) => {
+      if(!r[0]) return false;
+      const cliente = (r[3] || '').toLowerCase();
+      const vehiculo = (r[2] || '').toLowerCase();
+      if(filtroCliente && !cliente.includes(filtroCliente)) return false;
+      if(filtroVehiculo && !vehiculo.includes(filtroVehiculo)) return false;
+      return true;
+    });
+}
+
+function getResponsiveHeader(){
+  return { left: 'prev,next today', center: 'title', right: '' };
+}
+
+function syncToolbarForView(){
+  if(!calendar) return;
+  const nextHeader = getResponsiveHeader();
+  const current = calendar.getOption('headerToolbar') || {};
+  if(current.left === nextHeader.left && current.center === nextHeader.center && current.right === nextHeader.right) return;
+  calendar.setOption('headerToolbar', nextHeader);
+}
+
+function getCalendarEvents(){
+  return getFilteredCalendarData().map(({ r, index }) => ({
+    id: String(index),
+    title: `${r[1] ? r[1] + ' · ' : ''}${r[3] || 'Sin cliente'} - ${r[2] || 'Sin vehículo'}`,
+    start: r[0],
+    allDay: true,
+    classNames: (r[11] || '').trim() ? ['event-incidencia'] : [],
+    extendedProps: { r, index }
+  }));
+}
+
+function formatDateLongEs(dateStr){
+  const d = new Date(`${dateStr}T12:00:00`);
+  return d.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+
+function formatShareDate(dateStr){
+  if(!dateStr) return '';
+  const d = new Date(`${dateStr}T12:00:00`);
+  return d.toLocaleDateString('es-ES', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+
+function buildClipboardShareText(r){
+  return [
+    `Hora: ${r[1] || '-'}`,
+    `Fecha: ${formatShareDate(r[0]) || '-'}`,
+    `Cliente: ${r[3] || '-'}`,
+    `Servicio: ${r[4] || '-'}`,
+    `Vuelo: ${r[5] || '-'}`,
+    `Pasajero: ${r[6] || '-'}`
+  ].join('\n');
+}
+
+function openSharePreview(index){
+  const r = data[index];
+  if(!r) return;
+
+  closeInteractivePopups('sharePreview');
+
+  const text = buildClipboardShareText(r);
+  const field = document.getElementById('sharePreviewText');
+  field.value = text;
+
+  document.getElementById('sharePreviewModal').classList.add('show');
+
+  setTimeout(() => {
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+  }, 0);
+}
+window.openSharePreview = openSharePreview;
+
+function closeSharePreviewModal(){
+  document.getElementById('sharePreviewModal').classList.remove('show');
+}
+window.closeSharePreviewModal = closeSharePreviewModal;
+
+function dayHasEvents(dateStr){
+  return getCalendarEvents().some(e => e.start === dateStr);
+}
+
+function openDayPreview(dateStr){
+  closeInteractivePopups('dayPreview');
+  dayPreviewDate = dateStr;
+  document.getElementById('dayPreviewDate').textContent = formatDateLongEs(dateStr);
+  document.getElementById('dayPreviewModal').classList.add('show');
+
+  const events = getCalendarEvents().filter(e => e.start === dateStr);
+  document.getElementById('dayPreviewEmpty').style.display = events.length ? 'none' : 'block';
+
+  if(dayPreviewCalendar){
+    dayPreviewCalendar.removeAllEvents();
+    dayPreviewCalendar.addEventSource(events);
+    dayPreviewCalendar.gotoDate(dateStr);
+    dayPreviewCalendar.updateSize();
+    return;
+  }
+
+  dayPreviewCalendar = new FullCalendar.Calendar(document.getElementById('dayPreviewCalendar'), {
+    initialView: 'dayGridDay',
+    locale: 'es',
+    firstDay: 1,
+    height: 'auto',
+    headerToolbar: { left:'', center:'title', right:'' },
+    buttonText: { today:'Hoy', month:'Mes', week:'Semana', day:'Día' },
+    views: { dayGridDay:{ displayEventTime:false } },
+    moreLinkText: 'más',
+    noEventsText: 'No hay viajes para mostrar',
+    eventContent: function(arg){
+      const wrap = document.createElement('div');
+      wrap.className = 'day-preview-event-wrap';
+
+      const text = document.createElement('div');
+      text.className = 'day-preview-event-text';
+      text.textContent = arg.event.title;
+
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'day-share-btn';
+      shareBtn.title = 'Mostrar texto para compartir';
+      shareBtn.setAttribute('aria-label', 'Mostrar texto para compartir');
+      shareBtn.innerHTML = '⤴';
+      shareBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        openSharePreview(arg.event.extendedProps.index);
+      });
+
+      wrap.appendChild(text);
+      wrap.appendChild(shareBtn);
+      return { domNodes: [wrap] };
+    },
+    eventClick: function(info){
+      showEventDetails(info.event.extendedProps.r, info.event.extendedProps.index);
+    }
+  });
+
+  dayPreviewCalendar.addEventSource(events);
+  dayPreviewCalendar.render();
+  dayPreviewCalendar.gotoDate(dateStr);
+}
+window.openDayPreview = openDayPreview;
+
+function closeDayPreviewModal(){
+  document.getElementById('dayPreviewModal').classList.remove('show');
+}
+window.closeDayPreviewModal = closeDayPreviewModal;
+
+function openModalFromDayPreview(){
+  closeDayPreviewModal();
+  openModal(dayPreviewDate);
+}
+window.openModalFromDayPreview = openModalFromDayPreview;
+
+function loadCalendar(){
+  const events = getCalendarEvents();
+
+  if(calendar){
+    calendar.removeAllEvents();
+    calendar.addEventSource(events);
+    syncToolbarForView();
+    ensureCalendarToolbarEnhancements();
+    calendar.updateSize();
+    return;
+  }
+
+  calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    initialView: window.innerWidth < 768 ? 'dayGridWeek' : 'dayGridMonth',
+    locale: 'es',
+    firstDay: 1,
+    height: 'auto',
+    editable: true,
+    selectable: true,
+    longPressDelay: 300,
+    selectLongPressDelay: 300,
+    headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
+    buttonText: { today:'Hoy', month:'Mes', week:'Semana', day:'Día' },
+    views: {
+      dayGridMonth: { displayEventTime:false },
+      dayGridWeek: { displayEventTime:false },
+      dayGridDay: { displayEventTime:false }
+    },
+    allDayText: 'Todo el día',
+    weekText: 'Sem',
+    moreLinkText: 'más',
+    noEventsText: 'No hay viajes para mostrar',
+    viewDidMount: function(){
+      syncToolbarForView();
+      setTimeout(ensureCalendarToolbarEnhancements, 0);
+    },
+    eventClick: function(info){
+      closeInteractivePopups('detail');
+      showEventDetails(info.event.extendedProps.r, info.event.extendedProps.index);
+    },
+    eventDrop: function(info){
+      const index = Number(info.event.id);
+      const nuevaFecha = (info.event.startStr || '').slice(0, 10);
+      if(data[index]){
+        data[index][0] = nuevaFecha;
+        saveLocal();
+        render();
+      }
+    },
+    select: function(info){
+      openModal(info.startStr);
+      calendar.unselect();
+    },
+    dateClick: function(info){
+      const clickedInteractive = info.jsEvent?.target?.closest('.fc-event, .fc-more-link, .fc-popover');
+      if(clickedInteractive) return;
+
+      if(calendar.view.type === 'dayGridMonth' || calendar.view.type === 'dayGridWeek'){
+        if(dayHasEvents(info.dateStr)) openDayPreview(info.dateStr);
+        else openModal(info.dateStr);
+        return;
+      }
+
+      if(calendar.view.type === 'dayGridDay' && window.innerWidth >= 768){
+        openModal(info.dateStr);
+      }
+    }
+  });
+
+  calendar.addEventSource(events);
+  calendar.render();
+  setTimeout(ensureCalendarToolbarEnhancements, 0);
+}
+window.loadCalendar = loadCalendar;
+
+function showEventDetails(r, index){
+  detailEditingIndex = index;
+  const labels = [
+    ['Fecha', r[0]],
+    ['Hora', r[1]],
+    ['Vehículo', r[2]],
+    ['Cliente', r[3]],
+    ['Servicio', r[4]],
+    ['Vuelo', r[5]],
+    ['Pasajero', r[6]],
+    ['Conductor', r[7]],
+    ['Peticionario', r[8]],
+    ['Coste', r[9]],
+    ['Notas', r[10]],
+    ['Incidencia', r[11]]
+  ];
+
+  document.getElementById('detailContent').innerHTML = labels.map(([label, value]) => `
+    <div class="detail-card">
+      <div class="detail-label">${escapeHtml(label)}</div>
+      <div class="detail-value">${escapeHtml(value || '-')}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeDetailModal(){
+  document.getElementById('detailModal').classList.remove('show');
+}
+window.closeDetailModal = closeDetailModal;
+
+function editFromDetailModal(){
+  if(detailEditingIndex === null) return;
+  closeDetailModal();
+  edit(detailEditingIndex);
+}
+window.editFromDetailModal = editFromDetailModal;
+
+function downloadExcel(){
+  const rows = data.map(r => ({
+    Fecha: r[0],
+    hora: r[1],
+    vehiculo: r[2],
+    Cliente: r[3],
+    Servicio: r[4],
+    Vuelo: r[5],
+    pasajero: r[6],
+    conductor: r[7],
+    peticionario: r[8],
+    coste: r[9],
+    notas: r[10],
+    incidencia: r[11]
+  }));
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'Viajes');
+  const wbout = XLSX.write(wb, { bookType:'xlsx', type:'array' });
+  saveAs(new Blob([wbout], { type:'application/octet-stream' }), 'viajes.xlsx');
+}
+window.downloadExcel = downloadExcel;
+
+function importExcel(file){
+  const reader = new FileReader();
+  reader.onload = evt => {
+    const wb = XLSX.read(new Uint8Array(evt.target.result), { type:'array' });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet);
+    data = rows.map(r => normalizeTrip([
+      r.Fecha || '',
+      r.hora || r.Hora || '',
+      r.vehiculo || r.Vehiculo || '',
+      r.Cliente || '',
+      r.Servicio || '',
+      r.Vuelo || '',
+      r.pasajero || r.Pasajero || '',
+      r.conductor || r.Conductor || '',
+      r.peticionario || r.Peticionario || '',
+      r.coste || r.Coste || '',
+      r.notas || r.Notas || '',
+      r.incidencia || r.Incidencia || ''
+    ]));
+    saveLocal();
+    render();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[m]));
+}
+
+function escapeAttr(str){
+  return String(str).replace(/"/g, '&quot;');
+}
+
+function runSelfTests(){
+  console.assert(typeof showTab === 'function', 'showTab debe existir');
+  console.assert(typeof openModal === 'function', 'openModal debe existir');
+  console.assert(typeof closeModal === 'function', 'closeModal debe existir');
+  console.assert(typeof buildClipboardShareText === 'function', 'buildClipboardShareText debe existir');
+  console.assert(typeof openSharePreview === 'function', 'openSharePreview debe existir');
+  console.assert(typeof closeSharePreviewModal === 'function', 'closeSharePreviewModal debe existir');
+
+  const sample = ['2026-03-26','08:30','BUS-01','Cliente Demo','Servicio Demo','IB1234','Pasajero Demo','Conductor Demo','Peticionario Demo','','',''];
+  const share = buildClipboardShareText(sample);
+  console.assert(share.includes('Hora: 08:30'), 'El texto compartido debe incluir la hora');
+  console.assert(share.includes('Cliente: Cliente Demo'), 'El texto compartido debe incluir el cliente');
+  console.assert(share.includes('Vuelo: IB1234'), 'El texto compartido debe incluir el vuelo');
+  console.assert(share.includes('\n'), 'El texto compartido debe incluir saltos de línea válidos');
+}
+
+document.getElementById('fileExcel').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(file) importExcel(file);
+  e.target.value = '';
+});
+
+document.addEventListener('input', function(e){
+  if(e.target && (e.target.id === 'tripFilterSearch' || e.target.id === 'tripFilterDate')){
+    render();
+  }
+});
+
+document.getElementById('calendarFilterModal').addEventListener('click', e => {
+  if(e.target.id === 'calendarFilterModal') closeCalendarFilterModal();
+});
+
+window.addEventListener('resize', () => {
+  if(calendar){
+    syncToolbarForView();
+    ensureCalendarToolbarEnhancements();
+    calendar.updateSize();
+  }
+});
+
+document.getElementById('modal').addEventListener('click', e => {
+  if(e.target.id === 'modal') closeModal();
+});
+
+document.getElementById('dayPreviewModal').addEventListener('click', e => {
+  if(e.target.id === 'dayPreviewModal') closeDayPreviewModal();
+});
+
+document.getElementById('detailModal').addEventListener('click', e => {
+  if(e.target.id === 'detailModal') closeDetailModal();
+});
+
+document.getElementById('sharePreviewModal').addEventListener('click', e => {
+  if(e.target.id === 'sharePreviewModal') closeSharePreviewModal();
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    closeModal();
+    closeCalendarFilterModal();
+    closeDayPreviewModal();
+    closeDetailModal();
+    closeSharePreviewModal();
+  }
+});
+
+runSelfTests();
+loadLocal();
+</script>
+</body>
+</html>
